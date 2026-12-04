@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rečnik</title>
+<meta name="theme-color" content="#1d3fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Rečnik">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+/* Schriften liegen lokal neben der App, damit sie offline funktionieren */
+@font-face{font-family:"AH";font-weight:400;font-display:swap;src:url(ah-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"AH";font-weight:400;font-display:swap;src:url(ah-400-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"AH";font-weight:700;font-display:swap;src:url(ah-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"AH";font-weight:700;font-display:swap;src:url(ah-700-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"BG";font-weight:800;font-display:swap;src:url(bg-800.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"BG";font-weight:800;font-display:swap;src:url(bg-800-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+2C60-2C7F,U+A720-A7FF}
+
+:root{
+  --bg:#f3f5fb; --surface:#ffffff; --ink:#141a33; --muted:#5d6687; --line:#dde2f0;
+  --blue:#1d3fa8; --blue-soft:#e4eafb; --sun:#f5c400; --sun-ink:#3a2e00;
+  --good:#1f8a52; --good-soft:#e1f4ea; --bad:#c2412d; --bad-soft:#fbe6e2;
+  --f-display:"BG","Segoe UI",system-ui,sans-serif;
+  --f-body:"AH",-apple-system,"Segoe UI",system-ui,sans-serif;
+  --r:18px; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0e1222; --surface:#181e35; --ink:#eef1fb; --muted:#9aa3c4; --line:#2a3254;
+  --blue:#7f9cff; --blue-soft:#232d55; --sun:#f5c400; --sun-ink:#2a2100;
+  --good:#4cc488; --good-soft:#163a2a; --bad:#ff7d68; --bad-soft:#40201b; color-scheme:dark}}
+
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.45;-webkit-tap-highlight-color:transparent;padding-top:env(safe-area-inset-top,0px)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+.app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 6px}
+.brand{font-family:var(--f-display);font-weight:800;font-size:22px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;border:0;background:none;padding:0}
+.brand i{display:inline-block;width:14px;height:14px;background:var(--sun);clip-path:polygon(0 0,100% 100%,0 100%);transform:translateY(-1px)}
+.pill{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--good)}
+
+main{flex:1;min-height:0;overflow-y:auto;padding:8px 16px 16px;-webkit-overflow-scrolling:touch}
+.view{display:flex;flex-direction:column;gap:14px;min-height:100%}
+
+nav{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{border:0;background:none;padding:10px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;color:var(--muted);font-weight:700}
+nav button svg{width:24px;height:24px}
+nav button[aria-current="page"]{color:var(--blue)}
+
+.toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:999px;font-size:14px;font-weight:700;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--blue);color:#fff}
+.tally{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tally b{color:var(--good)} .tally s{text-decoration:none;color:var(--bad);font-weight:700}
+
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;min-height:320px}
+.card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:24px;min-height:300px;padding:22px 20px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 10px 30px -18px rgba(20,26,51,.45);transition:transform .25s ease,opacity .25s ease}
+.card.dragging{transition:none}
+.lang{position:absolute;top:14px;left:16px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.box{position:absolute;top:14px;right:16px;display:flex;gap:3px}
+.box span{width:7px;height:7px;border-radius:2px;background:var(--line)}
+.box span.f{background:var(--sun)}
+.word{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,8.5vw,42px);line-height:1.12;text-wrap:balance;overflow-wrap:anywhere}
+.answer{border-top:2px dashed var(--line);padding-top:12px;margin-top:4px;width:100%}
+.answer .word{color:var(--blue);font-size:clamp(24px,7.5vw,36px)}
+.note{color:var(--muted);font-size:15px;overflow-wrap:anywhere}
+.hint{color:var(--muted);font-size:14px}
+.speak{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;color:var(--blue)}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:0;border-radius:16px;padding:16px 12px;font-weight:700;font-size:17px;min-height:56px}
+.btn.bad{background:var(--bad-soft);color:var(--bad)}
+.btn.good{background:var(--good-soft);color:var(--good)}
+.btn.primary{background:var(--blue);color:#fff;width:100%}
+.btn.ghost{background:var(--surface);border:1px solid var(--line);color:var(--ink);width:100%}
+.btn.flip{background:var(--sun);color:var(--sun-ink);width:100%}
+.btn:disabled{opacity:.5}
+
+h2{font-family:var(--f-display);font-weight:800;font-size:24px;margin:4px 0 0;text-wrap:balance}
+h3{font-size:16px;margin:0}
+.sub{color:var(--muted);font-size:15px;margin:0}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.field input,.field textarea,.gsel{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:13px 14px;font-size:17px}
+.field input:focus,.field textarea:focus{border-color:var(--blue);outline:none}
+.field textarea{min-height:150px;resize:vertical;font-size:16px}
+.gsel{font-size:16px;font-weight:700}
+.keys{display:flex;gap:6px;flex-wrap:wrap}
+.keys button{min-width:44px;height:40px;border:1px solid var(--line);background:var(--surface);border-radius:10px;font-weight:700;font-size:18px}
+.toast{background:var(--good-soft);color:var(--good);border-radius:12px;padding:10px 14px;font-weight:700;font-size:15px}
+.toast.err{background:var(--bad-soft);color:var(--bad)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px}
+.panel.hl{border:2px solid var(--blue)}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;color:var(--ink);font-size:15.5px}
+.row{display:flex;gap:8px}
+.row .btn{flex:1}
+details{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+details summary{font-weight:700;cursor:pointer}
+details[open] summary{margin-bottom:10px}
+code{background:var(--blue-soft);padding:1px 6px;border-radius:6px;font-size:14px}
+.result{display:flex;flex-direction:column;gap:4px;font-size:15px}
+a.lnk,.linkish{color:var(--blue);font-weight:700}
+.linkish{border:0;background:none;text-decoration:underline;padding:8px}
+
+.search{position:sticky;top:-8px;background:var(--bg);padding-block:8px;z-index:1}
+.stats{display:flex;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.stats span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-variant-numeric:tabular-nums}
+ul.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.item{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line)}
+.item .txt{flex:1;min-width:0}
+.item .de{font-weight:700;overflow-wrap:anywhere}
+.item .srw{color:var(--blue);overflow-wrap:anywhere}
+.item .nt{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.item .acts{display:flex;gap:6px}
+.icon{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center}
+.icon svg{width:18px;height:18px}
+.icon.danger{color:var(--bad)}
+.confirm{background:var(--bad);color:#fff;border:0;border-radius:12px;padding:0 12px;height:40px;font-weight:700}
+.edit{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-top:1px solid var(--line);background:var(--blue-soft)}
+.edit input,.edit select{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;font-size:17px;width:100%}
+.edit .row .btn{min-height:46px;padding:10px}
+.ghead{display:flex;justify-content:space-between;gap:8px;padding:10px 14px;background:var(--blue-soft);color:var(--blue);font-weight:700;font-size:14px;border-top:1px solid var(--line)}
+.ghead:first-child,.item:first-child{border-top:0}
+.gbar{display:flex;flex-direction:column;gap:6px}
+.ghint{color:var(--muted);font-size:14px}
+.chipq{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--bad-soft);color:var(--bad);margin-left:6px}
+
+.empty{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;padding:20px 8px}
+.empty .big{font-family:var(--f-display);font-weight:800;font-size:28px;line-height:1.15;text-wrap:balance}
+.empty p{color:var(--muted);max-width:32ch;margin:0}
+.empty .btn{max-width:320px}
+
+/* Vollbild-Ebenen: Intro, Meilenstein, Installations-Anleitung */
+.layer{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px}
+#splash{background:var(--blue);color:#fff;transition:opacity .35s ease;gap:10px}
+#splash.out{opacity:0;pointer-events:none}
+#splash .jp{font-family:var(--f-display);font-weight:800;font-size:clamp(34px,11vw,54px);letter-spacing:-.01em;line-height:1.05;animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
+#splash .tri{width:30px;height:30px;background:var(--sun);clip-path:polygon(0 0,100% 100%,0 100%);animation:pop .6s .1s cubic-bezier(.2,1.4,.4,1) both}
+#splash small{opacity:.75;font-size:14px;letter-spacing:.2em;text-transform:uppercase;animation:fade .6s .25s both}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:.75}}
+#party{background:rgba(14,18,34,.55);overflow:hidden}
+#party .cardp{background:var(--surface);border-radius:28px;padding:30px 24px;max-width:340px;display:flex;flex-direction:column;gap:10px;animation:pop .5s cubic-bezier(.2,1.4,.4,1) both;position:relative;z-index:2}
+#party .num{font-family:var(--f-display);font-weight:800;font-size:64px;color:var(--blue);line-height:1}
+#party .from{color:var(--muted);font-size:14px;letter-spacing:.12em;text-transform:uppercase}
+.conf{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear forwards;z-index:1}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+#install{background:var(--bg);overflow-y:auto;justify-content:flex-start;padding-top:calc(24px + env(safe-area-inset-top,0px))}
+#install .inner{max-width:460px;width:100%;display:flex;flex-direction:column;gap:16px;text-align:left}
+.istep{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.istep .n{flex:none;width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;display:grid;place-items:center;font-size:18px}
+.istep .t{display:block;font-size:18px;font-weight:700;margin-bottom:2px}
+.istep .ic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--blue-soft);color:var(--blue);vertical-align:middle;margin:0 2px}
+.istep .ic svg{width:18px;height:18px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="splash" class="layer" hidden><div class="tri" aria-hidden="true"></div><div class="jp">Jakob<br>Production</div><small>präsentiert Rečnik</small></div>
+<div id="party" class="layer" hidden></div>
+<div id="install" class="layer" hidden></div>
+
+<div class="app">
+  <header>
+    <button class="brand" id="brand" aria-label="Rečnik"><i aria-hidden="true"></i>Rečnik</button>
+    <div class="pill">Offline · nur auf diesem Handy</div>
+  </header>
+  <main id="main"></main>
+  <nav aria-label="Bereiche">
+    <button data-tab="learn" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="14" rx="3"/><path d="M7 3h11a3 3 0 0 1 3 3v11"/></svg>Lernen</button>
+    <button data-tab="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Hinzufügen</button>
+    <button data-tab="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Wörter</button>
+  </nav>
+</div>
+
+<script src="starter.js"></script>
+<script>
+(function(){
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const K = { cards: "recnik.cards.v1", prefs: "recnik.prefs.v1", meta: "recnik.meta.v1" };
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const today = () => new Date().toISOString().slice(0, 10);
+
+const MAXBOX = 5, SAFE = 2, MAXGROUP = 18, MILESTONE = 50, NOGROUP = "Ohne Gruppe";
+
+/* ---------- Zustand ---------- */
+let cards = new Map((lsGet(K.cards, []) || []).map(c => [c.id, c]));
+const prefs = Object.assign({ dir: "de", tab: "learn", group: "", order: "guided", addGroup: "" }, lsGet(K.prefs, {}));
+const meta = Object.assign({ groups: [], starter: false, splashDay: "", milestone: 0 }, lsGet(K.meta, {}));
+let session = { right: 0, wrong: 0, current: null, revealed: false, lastId: null, dirNow: "de", known: new Set(), done: new Set(), n: 0, wait: [] };
+let listQuery = "", editingId = null, confirmId = null, addMsg = null, importResult = null, pendingRestore = null, newGroupFor = null;
+
+function saveCards(){ if (!lsSet(K.cards, [...cards.values()])) flash("Speicher voll – bitte sichern!", true); }
+const savePrefs = () => lsSet(K.prefs, prefs);
+const saveMeta = () => lsSet(K.meta, meta);
+function putCard(c){ cards.set(c.id, c); saveCards(); }
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+
+/* ---------- Gruppen ---------- */
+const gName = c => c.group || NOGROUP;
+function ensureGroup(name, after){
+  if (!name || meta.groups.includes(name)) return;
+  const i = after ? meta.groups.indexOf(after) : -1;
+  if (i >= 0) meta.groups.splice(i + 1, 0, name); else meta.groups.push(name);
+  saveMeta();
+}
+function groupCount(name){ let n = 0; for (const c of cards.values()) if ((c.group || "") === name) n++; return n; }
+function groupList(){
+  const m = new Map();
+  meta.groups.forEach(n => m.set(n, { name: n, cards: [] }));
+  for (const c of cards.values()) {
+    const n = gName(c);
+    if (!m.has(n)) m.set(n, { name: n, cards: [] });
+    m.get(n).cards.push(c);
+  }
+  const arr = [...m.values()].filter(g => g.cards.length);
+  arr.forEach(g => g.cards.sort((a, b) => (a.created || 0) - (b.created || 0)));
+  const ord = g => g.name === NOGROUP ? 1e9 : (meta.groups.indexOf(g.name) + 1 || 1e8);
+  return arr.sort((a, b) => ord(a) - ord(b));
+}
+function groupOptions(sel){
+  const names = groupList().map(g => g.name).filter(n => n !== NOGROUP);
+  meta.groups.forEach(n => { if (!names.includes(n)) names.push(n); });
+  return `<option value="" ${!sel ? "selected" : ""}>Ohne Gruppe</option>`
+    + names.map((n, i) => `<option value="${esc(n)}" ${sel === n ? "selected" : ""}>${i + 1}. ${esc(n)} (${groupCount(n)})</option>`).join("")
+    + `<option value="__new">+ Neue Gruppe …</option>`;
+}
+/* Wenn eine Gruppe voll ist (18), weiter in "Name 2", "Name 3" … */
+function roomIn(name){
+  if (!name) return "";
+  const base = name.replace(/\s+\d+$/, "");
+  const cand = [name];
+  for (let i = 2; i < 60; i++) cand.push(base + " " + i);
+  let prev = name;
+  for (const c of cand) {
+    if (groupCount(c) < MAXGROUP) { ensureGroup(c, prev); return c; }
+    prev = c;
+  }
+  return name;
+}
+
+/* ---------- Lernen (Leitner-Boxen 0–5) ---------- */
+const isKnown = c => session.known.has(c.id);
+const activeGroup = gl => gl.find(g => g.cards.some(c => (c.box || 0) < SAFE && !isKnown(c))) || null;
+function poolCards(){
+  const all = [...cards.values()], free = all.filter(c => !isKnown(c));
+  if (prefs.group && all.some(c => gName(c) === prefs.group)) return free.filter(c => gName(c) === prefs.group);
+  if (prefs.order === "guided") { const g = activeGroup(groupList()); if (g) return g.cards.filter(c => !isKnown(c)); }
+  return free;
+}
+function groupBar(){
+  const gl = groupList();
+  if (!gl.some(g => g.name !== NOGROUP)) return "";
+  const sel = prefs.group && gl.some(g => g.name === prefs.group) ? prefs.group : (prefs.order === "random" ? "__all" : "__guided");
+  const act = sel === "__all" ? null : sel === "__guided" ? activeGroup(gl) : gl.find(g => g.name === sel);
+  const opts = `<option value="__guided" ${sel === "__guided" ? "selected" : ""}>Gruppe für Gruppe (Wichtigstes zuerst)</option><option value="__all" ${sel === "__all" ? "selected" : ""}>Alles gemischt</option>`
+    + gl.map((g, i) => `<option value="${esc(g.name)}" ${sel === g.name ? "selected" : ""}>${session.done.has(g.name) ? "✓ " : ""}${g.name === NOGROUP ? "" : (i + 1) + ". "}${esc(g.name)} (${g.cards.length})</option>`).join("");
+  const info = act
+    ? `${sel === "__guided" ? `Gruppe ${gl.indexOf(act) + 1} von ${gl.length}: ` : ""}${esc(act.name)} · ${act.cards.filter(c => (c.box || 0) >= SAFE).length} von ${act.cards.length} sicher`
+    : (sel === "__guided" ? "Alle Gruppen sind sicher. Es läuft jetzt alles gemischt." : "");
+  return `<div class="gbar"><select id="gSel" class="gsel" aria-label="Gruppe wählen">${opts}</select>${info ? `<div class="ghint">${info} <span title="sicher = ${SAFE}× in Folge gewusst">ⓘ</span></div>` : ""}</div>`;
+}
+function pickNext(){
+  const all = poolCards();
+  if (!all.length) return null;
+  const pos = session.n + 1;
+  session.wait = session.wait.filter(w => all.some(c => c.id === w.id));
+  const due = session.wait.filter(w => w.due <= pos).sort((a, b) => a.due - b.due)[0];
+  if (due) { session.wait = session.wait.filter(w => w !== due); return all.find(c => c.id === due.id); }
+  const waiting = new Set(session.wait.map(w => w.id));
+  let pool = all.filter(c => c.id !== session.lastId && !waiting.has(c.id));
+  if (!pool.length) {
+    const early = [...session.wait].sort((a, b) => a.due - b.due).find(w => w.id !== session.lastId) || session.wait[0];
+    if (early) { session.wait = session.wait.filter(w => w !== early); return all.find(c => c.id === early.id); }
+    pool = all;
+  }
+  const weights = pool.map(c => Math.pow(0.5, c.box || 0) * ((c.wrong || 0) > (c.right || 0) ? 1.5 : 1));
+  let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < pool.length; i++) { r -= weights[i]; if (r <= 0) return pool[i]; }
+  return pool[pool.length - 1];
+}
+function newCard(){
+  session.current = pickNext(); session.revealed = false;
+  session.dirNow = prefs.dir === "mix" ? (Math.random() < .5 ? "de" : "sr") : prefs.dir;
+}
+const safeCount = () => { let n = 0; for (const c of cards.values()) if ((c.box || 0) >= SAFE) n++; return n; };
+function grade(ok){
+  const c = session.current; if (!c) return;
+  const u = Object.assign({}, c, {
+    box: ok ? Math.min(MAXBOX, (c.box || 0) + 1) : 0,
+    right: (c.right || 0) + (ok ? 1 : 0), wrong: (c.wrong || 0) + (ok ? 0 : 1), last: Date.now()
+  });
+  ok ? session.right++ : session.wrong++;
+  if (ok) session.known.add(c.id);
+  session.lastId = c.id; session.n++;
+  session.wait = session.wait.filter(w => w.id !== c.id);
+  if (!ok) session.wait.push({ id: c.id, due: session.n + 4 + Math.floor(Math.random() * 4) });
+  putCard(u);
+  if (ok) { const gn = gName(u); if ([...cards.values()].filter(x => gName(x) === gn).every(x => (x.box || 0) >= SAFE)) session.done.add(gn); }
+  // Meilenstein: jede 50. sichere Karte, jeder nur einmal
+  const m = Math.floor(safeCount() / MILESTONE) * MILESTONE;
+  if (m >= MILESTONE && m > (meta.milestone || 0)) { meta.milestone = m; saveMeta(); party(m); }
+  newCard(); render();
+}
+
+/* ---------- Vorlesen (nur wenn eine passende Stimme da ist) ---------- */
+let voice = null;
+function findVoice(){
+  try { const vs = speechSynthesis.getVoices();
+    voice = vs.find(v => /^sr/i.test(v.lang)) || vs.find(v => /^hr/i.test(v.lang)) || vs.find(v => /^bs/i.test(v.lang)) || null;
+  } catch (e) { voice = null; }
+}
+try { findVoice(); speechSynthesis.onvoiceschanged = () => { const had = !!voice; findVoice(); if (!had && voice && prefs.tab === "learn") render(); }; } catch (e) {}
+function speak(t){ try { const u = new SpeechSynthesisUtterance(t.replace(/\s–\s.*$/, "")); u.voice = voice; u.lang = voice.lang; u.rate = .9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+
+/* ---------- Import ---------- */
+const norm = s => String(s || "").toLowerCase()
+  .replace(/\([^)]*\)/g, " ")
+  .replace(/^\s*(der|die|das|ein|eine)\s+/, "")
+  .replace(/[.,!?…¿¡"„“”'’:;/\-–—]/g, " ")
+  .replace(/\s+/g, " ").trim();
+const keyOf = (de, sr) => norm(de) + "|" + norm(sr);
+function dupKeys(){ const s = new Set(); for (const c of cards.values()) s.add(keyOf(c.de, c.sr)); return s; }
+function parseLine(l){
+  l = l.replace(/^\s*(?:[-•*]|\d+[.)])\s+/, "").replace(/\*\*/g, "").trim();
+  if (!l || l.startsWith("```")) return null;
+  let parts;
+  if (l.includes("|")) parts = l.split("|");
+  else if (l.includes("\t")) parts = l.split("\t");
+  else parts = l.split(/\s+=\s+|\s*;\s*|\s+-\s+/);
+  parts = parts.map(s => s.trim());
+  if (parts.length < 2 || !parts[0] || !parts[1]) return null;
+  return { de: parts[0], sr: parts[1], note: parts.slice(2).filter(Boolean).join(" · ") };
+}
+function parseImport(text){
+  const out = []; let group = null;
+  String(text || "").split(/\r?\n/).forEach(raw => {
+    const h = raw.trim().match(/^#{1,4}\s*(.+?)\s*#*$/);
+    if (h) { group = h[1].replace(/\*\*/g, "").trim(); return; }
+    const p = parseLine(raw); if (p) out.push(Object.assign(p, { group }));
+  });
+  return out;
+}
+function importText(text, fallbackGroup){
+  const items = parseImport(text);
+  const keys = dupKeys(), newGroups = [], split = new Set();
+  let added = 0, dup = 0, unsure = 0;
+  const t0 = Date.now();
+  items.forEach((it, i) => {
+    const k = keyOf(it.de, it.sr);
+    if (keys.has(k)) { dup++; return; }
+    keys.add(k);
+    let g = it.group != null ? it.group : (fallbackGroup || "");
+    if (g === NOGROUP) g = "";
+    if (g) {
+      const existed = meta.groups.includes(g);
+      if (!existed) { ensureGroup(g); newGroups.push(g); }
+      const room = roomIn(g);
+      if (room !== g) { split.add(g); if (!newGroups.includes(room) && !existed) newGroups.push(room); }
+      g = room;
+    }
+    if (/\(\?\)/.test(it.note + it.de + it.sr)) unsure++;
+    const id = uid() + "-" + i;
+    cards.set(id, { id, de: it.de, sr: it.sr, note: it.note, group: g, box: 0, right: 0, wrong: 0, created: t0 + i, last: 0 });
+    added++;
+  });
+  saveCards(); saveMeta();
+  return { found: items.length, added, dup, newGroups: [...new Set(newGroups)], split: [...split], unsure };
+}
+
+/* ---------- Sicherung ---------- */
+function backupText(){
+  const gl = meta.groups.slice();
+  const c = [...cards.values()].sort((a, b) => (a.created || 0) - (b.created || 0)).map(x => [x.de, x.sr, x.note || "", x.group ? gl.indexOf(x.group) : -1, x.box || 0, x.right || 0, x.wrong || 0]);
+  return JSON.stringify({ recnik: 1, date: today(), milestone: meta.milestone || 0, g: gl, c });
+}
+function readBackup(text){
+  try {
+    const o = JSON.parse(String(text).trim());
+    if (!o || o.recnik !== 1 || !Array.isArray(o.c)) return null;
+    return o;
+  } catch (e) { return null; }
+}
+function restore(o){
+  const t0 = Date.now();
+  meta.groups = Array.isArray(o.g) ? o.g.slice() : [];
+  meta.milestone = o.milestone || 0; meta.starter = true;
+  cards = new Map();
+  o.c.forEach((x, i) => { const id = uid() + "-" + i;
+    cards.set(id, { id, de: x[0], sr: x[1], note: x[2] || "", group: x[3] >= 0 ? (meta.groups[x[3]] || "") : "", box: x[4] || 0, right: x[5] || 0, wrong: x[6] || 0, created: t0 + i, last: 0 }); });
+  saveCards(); saveMeta();
+  session = Object.assign(session, { current: null, known: new Set(), done: new Set(), wait: [], n: 0 });
+}
+async function shareBackup(){
+  const txt = backupText(), name = `Recnik-Sicherung-${today()}.txt`;
+  try {
+    const file = new File([txt], name, { type: "text/plain" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Rečnik-Sicherung" }); return flash("Sicherung geteilt. Bewahr die Datei gut auf!"); }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  copyText(txt, "Sicherung kopiert. Füge sie z. B. in Notizen ein.");
+}
+async function copyText(t, ok){
+  try { await navigator.clipboard.writeText(t); flash(ok); return true; }
+  catch (e) {
+    const ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+    let done = false; try { done = document.execCommand("copy"); } catch (e2) {}
+    ta.remove(); flash(done ? ok : "Kopieren ging nicht. Halte den Text gedrückt und kopiere ihn selbst.", !done); return done;
+  }
+}
+
+/* ---------- Prompt für den eigenen Claude-Account ---------- */
+function buildPrompt(){
+  const gl = groupList().filter(g => g.name !== NOGROUP);
+  const list = gl.length ? gl.map(g => `${g.name}: ${g.cards.length}`).join(", ") : "(noch keine)";
+  return `Mach aus meinen Fotos Vokabelkarten Serbisch–Deutsch. Die Fotos können Listen, Arbeitsblätter oder Texte sein, auch mit Handschrift.
+1. Lies erst alles. Bei schwer lesbarer Handschrift: Entscheide anhand des Satzes, was gemeint ist.
+2. Nimm jedes Wort und jede feste Redewendung, die auf den Fotos steht. Keine Personennamen. Lass Grammatik-Fachwörter weg, die fast wie im Deutschen klingen.
+3. Serbisch in lateinischer Schrift, genau die Variante vom Blatt (z. B. lep, hleb). Ergänze nur fehlende Häkchen (č ć š ž đ), sonst nichts verändern.
+4. Grundform: Nomen im Nominativ Singular. Verben als „Infinitiv – 1. Person“ (imati – imam). Adjektive als „m, f, n“ (dobar, dobra, dobro). Deutsche Nomen mit Artikel.
+5. Notiz nur, wenn sie hilft (z. B. Mehrzahl, Gebrauch). Wenn du unsicher bist, schreib (?) in die Notiz.
+6. Sortiere in Gruppen mit Überschrift „# Name“, Wichtigstes zuerst. Verben und Wörter ohne gemeinsames Thema: höchstens 12 pro Gruppe. Gruppen mit klarem Thema: höchstens 18.
+Diese Gruppen gibt es schon (Name: Anzahl Wörter). Passt ein Wort dazu, nimm genau diesen Namen, solange die Gruppe nicht voll ist:
+${list}
+Antworte NUR mit den Zeilen, ohne Erklärung, genau so:
+# Gruppe
+Deutsch | Serbisch | Notiz`;
+}
+
+/* ---------- Ansichten ---------- */
+const main = $("#main");
+function boxDots(n){ let s = ""; for (let i = 0; i < MAXBOX; i++) s += `<span class="${i < n ? "f" : ""}"></span>`; return `<div class="box" aria-label="Lernstufe ${n} von ${MAXBOX}">${s}</div>`; }
+
+function viewLearn(){
+  if (!cards.size) return `<section class="view"><div class="empty">
+    <div class="big">Noch keine Karten.</div>
+    <p>Hol dir neue Wörter über „Hinzufügen“. Dort steht Schritt für Schritt, wie es mit einem Foto geht.</p>
+    <button class="btn primary" data-go="add">Wörter hinzufügen</button>
+    ${window.RECNIK_STARTER ? `<button class="linkish" id="loadStarter">Startpaket laden</button>` : ""}
+  </div></section>`;
+  if (!session.current || !cards.has(session.current.id)) newCard();
+  if (!session.current) return `<section class="view">${groupBar()}<div class="empty"><div class="big">Geschafft!</div><p>Alle Wörter dieser Auswahl hast du in dieser Runde gewusst.</p><button class="btn primary" id="restart">Noch mal von vorn</button></div></section>`;
+  const c = cards.get(session.current.id); session.current = c;
+  const front = session.dirNow === "de" ? c.de : c.sr, back = session.dirNow === "de" ? c.sr : c.de;
+  const srShown = session.dirNow === "sr" || session.revealed;
+  const speakBtn = voice && srShown ? `<button class="speak" id="speak" aria-label="Serbisch vorlesen">🔊 Anhören</button>` : "";
+  return `<section class="view">
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Richtung">
+        <button data-dir="de" aria-pressed="${prefs.dir === "de"}">DE → SR</button>
+        <button data-dir="sr" aria-pressed="${prefs.dir === "sr"}">SR → DE</button>
+        <button data-dir="mix" aria-pressed="${prefs.dir === "mix"}">Mix</button>
+      </div>
+      <div class="tally"><b>${session.right}</b> richtig · <s>${session.wrong}</s> nochmal</div>
+    </div>
+    ${groupBar()}
+    <div class="stage">
+      <div class="card" id="card" role="button" tabindex="0" aria-label="${session.revealed ? "Karte" : "Tippen zum Umdrehen"}">
+        <div class="lang">${session.dirNow === "de" ? "Deutsch" : "Srpski"}</div>${boxDots(c.box || 0)}
+        <div class="word">${esc(front)}</div>
+        ${session.revealed
+          ? `<div class="answer"><div class="word">${esc(back)}</div>${c.note ? `<div class="note">${esc(c.note)}</div>` : ""}</div>${speakBtn}<div class="hint">Wischen: rechts = gewusst, links = nochmal</div>`
+          : `${speakBtn}<div class="hint">Tippen zum Umdrehen</div>`}
+      </div>
+      ${session.revealed
+        ? `<div class="grade"><button class="btn bad" data-grade="0">Nochmal</button><button class="btn good" data-grade="1">Gewusst</button></div>`
+        : `<button class="btn flip" id="flip">Antwort zeigen</button>`}
+    </div>
+  </section>`;
+}
+
+function viewAdd(){
+  const r = importResult;
+  return `<section class="view">
+    <div class="panel hl">
+      <h2>Neue Wörter vom Foto</h2>
+      <ol class="steps">
+        <li>Tippe auf <b>„Prompt kopieren“</b>.</li>
+        <li>Öffne die <b>Claude-App</b>, mach ein Foto von deinem Blatt (oder mehrere) und füge den Prompt dazu ein. Abschicken.</li>
+        <li>Kopiere Claudes Antwort (lange drücken → Kopieren).</li>
+        <li>Komm hierher zurück und füge sie unten ein.</li>
+      </ol>
+      <button class="btn primary" id="copyPrompt" type="button">1 · Prompt kopieren</button>
+      <div class="field"><label for="bulk">Antwort von Claude einfügen</label>
+        <textarea id="bulk" placeholder="# Essen&#10;das Brot | hleb |&#10;der Käse | sir |"></textarea></div>
+      <div class="hint" id="bulkInfo">0 Wörter erkannt</div>
+      <button class="btn primary" id="bulkGo" type="button">2 · Alle hinzufügen</button>
+      ${pendingRestore ? `<div class="toast err">Das ist eine Sicherung mit ${pendingRestore.c.length} Wörtern. Wiederherstellen ersetzt <u>alles</u>, was gerade in der App ist.</div>
+        <div class="row"><button class="btn ghost" id="restoreNo" type="button">Abbrechen</button><button class="btn primary" id="restoreYes" type="button">Wiederherstellen</button></div>` : ""}
+      ${r ? `<div class="toast ${r.added ? "" : "err"} result" role="status">
+        <div>${r.added} ${r.added === 1 ? "Wort" : "Wörter"} hinzugefügt${r.dup ? `, ${r.dup} doppelte übersprungen` : ""}.</div>
+        ${r.newGroups.length ? `<div>Neue Gruppen: ${r.newGroups.map(esc).join(", ")}</div>` : ""}
+        ${r.split.length ? `<div>Volle Gruppen (18) wurden aufgeteilt: ${r.split.map(esc).join(", ")}</div>` : ""}
+        ${r.unsure ? `<div>${r.unsure} ${r.unsure === 1 ? "Wort ist" : "Wörter sind"} mit (?) markiert. Vergleich ${r.unsure === 1 ? "es" : "sie"} unter „Wörter“ mit deinem Blatt.</div>` : ""}
+        ${!r.found ? `<div>Ich habe keine Zeile erkannt. Hast du die ganze Antwort eingefügt?</div>` : ""}
+      </div>` : ""}
+    </div>
+
+    <h2>Ein Wort eintippen</h2>
+    <form id="addForm" class="view" style="min-height:0;gap:12px" autocomplete="off">
+      <div class="field"><label for="inDe">Deutsch</label><input id="inDe" enterkeyhint="next" autocapitalize="sentences" required></div>
+      <div class="field"><label for="inSr">Srpski</label><input id="inSr" enterkeyhint="next" autocapitalize="sentences" required>
+        <div class="keys" aria-label="Sonderzeichen">${["č","ć","đ","š","ž","dž","lj","nj"].map(k => `<button type="button" data-key="${k}">${k}</button>`).join("")}</div></div>
+      <div class="field"><label for="inNote">Notiz (optional)</label><input id="inNote" enterkeyhint="done" placeholder="z. B. Mehrzahl, Beispielsatz"></div>
+      <div class="field"><label for="inGroup">Gruppe</label><select id="inGroup" class="gsel">${groupOptions(prefs.addGroup)}</select>
+        ${newGroupFor === "add" ? `<div class="row"><input id="ngName" class="gsel" placeholder="Name der neuen Gruppe"><button class="btn primary" type="button" id="ngOk" style="flex:0 0 auto;width:auto;min-height:48px;padding:0 16px">OK</button></div>` : ""}</div>
+      ${addMsg ? `<div class="toast ${addMsg.err ? "err" : ""}" role="status">${esc(addMsg.text)}</div>` : ""}
+      <button class="btn primary" type="submit">Karte speichern</button>
+    </form>
+
+    <details>
+      <summary>Sicherung wiederherstellen</summary>
+      <p class="sub">Füge den Sicherungstext oben ins große Feld ein, oder öffne die Sicherungsdatei:</p>
+      <input type="file" id="restoreFile" accept=".txt,.json,text/plain,application/json">
+    </details>
+  </section>`;
+}
+
+function viewList(){
+  const all = [...cards.values()].sort((a, b) => a.de.localeCompare(b.de, "de"));
+  const q = listQuery.trim().toLowerCase();
+  const shown = q ? all.filter(c => (c.de + " " + c.sr + " " + (c.note || "") + " " + (c.group || "")).toLowerCase().includes(q)) : all;
+  const unsure = all.filter(c => /\(\?\)/.test(c.note + c.de + c.sr)).length;
+  const backup = `<div class="panel"><h3>Sicherung</h3>
+      <p class="sub">Deine Wörter liegen nur auf diesem Handy. Mach ab und zu eine Sicherung und heb sie auf (z. B. in Dateien oder in WhatsApp an dich selbst).</p>
+      <div class="row"><button class="btn ghost" id="share" type="button">Sichern (Datei)</button><button class="btn ghost" id="copyAll" type="button">Alles kopieren</button></div></div>`;
+  if (!all.length) return `<section class="view"><div class="empty"><div class="big">Deine Wortliste ist leer.</div><p>Alles, was du einträgst, erscheint hier zum Suchen und Bearbeiten.</p><button class="btn primary" data-go="add">Wörter hinzufügen</button></div>${backup}</section>`;
+  let rows = "";
+  const ids = new Set(shown.map(c => c.id));
+  groupList().forEach((g, i) => {
+    const items = g.cards.filter(c => ids.has(c.id)); if (!items.length) return;
+    rows += `<li class="ghead"><span>${session.done.has(g.name) ? "✓ " : ""}${g.name === NOGROUP ? esc(NOGROUP) : (i + 1) + ". " + esc(g.name)}</span><span>${items.length}</span></li>` + items.map(itemRow).join("");
+  });
+  return `<section class="view">
+    <div class="search field"><label for="q" class="sr">Suchen</label><input id="q" type="search" placeholder="Suchen… (tipp (?) für unsichere)" value="${esc(listQuery)}"></div>
+    <div class="stats"><span>${all.length} Wörter</span><span>${safeCount()} sicher</span><span>${groupList().length} Gruppen</span>${unsure ? `<span>${unsure} mit (?)</span>` : ""}</div>
+    ${shown.length ? `<ul class="list">${rows}</ul>` : `<p class="hint">Kein Treffer für „${esc(listQuery)}“.</p>`}
+    ${backup}
+  </section>`;
+}
+function itemRow(c){
+  if (editingId === c.id) return `<li class="edit">
+    <input id="eDe" value="${esc(c.de)}" aria-label="Deutsch">
+    <input id="eSr" value="${esc(c.sr)}" aria-label="Serbisch">
+    <input id="eNote" value="${esc(c.note || "")}" placeholder="Notiz" aria-label="Notiz">
+    <select id="eGroup" aria-label="Gruppe">${groupOptions(c.group)}</select>
+    ${newGroupFor === "edit" ? `<div class="row"><input id="ngName" placeholder="Name der neuen Gruppe"><button class="btn primary" type="button" id="ngOk" style="flex:0 0 auto;width:auto;padding:0 16px">OK</button></div>` : ""}
+    <div class="row"><button class="btn ghost" data-cancel type="button">Abbrechen</button><button class="btn primary" data-save="${c.id}" type="button">Speichern</button></div>
+  </li>`;
+  const q = /\(\?\)/.test(c.note + c.de + c.sr);
+  return `<li class="item">
+    <div class="txt"><div class="de">${esc(c.de)}${q ? `<span class="chipq">prüfen</span>` : ""}</div><div class="srw">${esc(c.sr)}</div>${c.note ? `<div class="nt">${esc(c.note)}</div>` : ""}</div>
+    <div class="acts">
+      <button class="icon" data-edit="${c.id}" aria-label="Bearbeiten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
+      ${confirmId === c.id ? `<button class="confirm" data-del="${c.id}">Löschen</button>` : `<button class="icon danger" data-ask="${c.id}" aria-label="Löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>`}
+    </div>
+  </li>`;
+}
+
+function render(){
+  document.querySelectorAll("nav button").forEach(b => { b.removeAttribute("aria-current"); if (b.dataset.tab === prefs.tab) b.setAttribute("aria-current", "page"); });
+  main.innerHTML = prefs.tab === "add" ? viewAdd() : prefs.tab === "list" ? viewList() : viewLearn();
+  if (prefs.tab === "learn") bindCard();
+}
+function go(tab){ prefs.tab = tab; savePrefs(); addMsg = null; importResult = null; editingId = null; confirmId = null; newGroupFor = null; render(); main.scrollTop = 0; }
+let flashTimer;
+function flash(text, err){
+  addMsg = { text, err };
+  let t = $("#flash");
+  if (!t) { t = document.createElement("div"); t.id = "flash"; t.style.cssText = "position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;max-width:92vw;box-shadow:0 8px 24px -10px rgba(0,0,0,.4)"; document.body.appendChild(t); }
+  t.className = "toast" + (err ? " err" : ""); t.textContent = text; t.hidden = false;
+  clearTimeout(flashTimer); flashTimer = setTimeout(() => { t.hidden = true; addMsg = null; }, 2800);
+}
+
+/* ---------- Karten-Gesten ---------- */
+function bindCard(){
+  const el = $("#card"); if (!el) return;
+  let x0 = null, dx = 0, moved = false;
+  el.addEventListener("pointerdown", e => { if (e.target.closest("#speak")) return; x0 = e.clientX; dx = 0; moved = false; el.classList.add("dragging"); });
+  el.addEventListener("pointermove", e => {
+    if (x0 === null || !session.revealed) return;
+    dx = e.clientX - x0; if (Math.abs(dx) > 8) moved = true;
+    el.style.transform = `translateX(${dx}px) rotate(${dx / 25}deg)`;
+    el.style.borderColor = dx > 40 ? "var(--good)" : dx < -40 ? "var(--bad)" : "";
+  });
+  const end = () => {
+    if (x0 === null) return; x0 = null; el.classList.remove("dragging");
+    if (session.revealed && Math.abs(dx) > 90) { el.style.transform = `translateX(${dx > 0 ? 120 : -120}%)`; el.style.opacity = "0"; setTimeout(() => grade(dx > 0), 180); return; }
+    el.style.transform = ""; el.style.borderColor = "";
+    if (!moved && !session.revealed) { session.revealed = true; render(); }
+  };
+  el.addEventListener("pointerup", end);
+  el.addEventListener("pointercancel", () => { x0 = null; el.classList.remove("dragging"); el.style.transform = ""; el.style.borderColor = ""; });
+  el.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && !session.revealed) { e.preventDefault(); session.revealed = true; render(); } });
+}
+
+/* ---------- Ereignisse ---------- */
+document.querySelector("nav").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) go(b.dataset.tab); });
+
+main.addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.go) return go(t.dataset.go);
+  if (t.id === "loadStarter") { importText(window.RECNIK_STARTER); meta.starter = true; saveMeta(); newCard(); return render(); }
+  if (t.dataset.dir) { prefs.dir = t.dataset.dir; savePrefs(); newCard(); return render(); }
+  if (t.id === "flip") { session.revealed = true; return render(); }
+  if (t.id === "restart") { session.known.clear(); session.right = 0; session.wrong = 0; session.wait = []; session.n = 0; newCard(); return render(); }
+  if (t.id === "speak") { e.stopPropagation(); return speak(session.current.sr); }
+  if (t.dataset.grade) return grade(t.dataset.grade === "1");
+  if (t.dataset.key) {
+    const inp = $("#inSr"); const s = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? s;
+    inp.value = inp.value.slice(0, s) + t.dataset.key + inp.value.slice(en);
+    inp.focus(); const p = s + t.dataset.key.length; inp.setSelectionRange(p, p); return;
+  }
+  if (t.id === "copyPrompt") return copyText(buildPrompt(), "Prompt kopiert. Jetzt ab in die Claude-App!");
+  if (t.id === "bulkGo") {
+    const txt = $("#bulk").value;
+    const b = readBackup(txt);
+    if (b) { pendingRestore = b; importResult = null; return render(); }
+    importResult = importText(txt, prefs.addGroup);
+    if (importResult.added) { $("#bulk").value = ""; session.current = null; }
+    return render();
+  }
+  if (t.id === "restoreYes" && pendingRestore) { restore(pendingRestore); pendingRestore = null; importResult = null; render(); return flash(`Sicherung wiederhergestellt: ${cards.size} Wörter.`); }
+  if (t.id === "restoreNo") { pendingRestore = null; return render(); }
+  if (t.id === "ngOk") {
+    const name = ($("#ngName").value || "").trim().replace(/^#+\s*/, "");
+    if (!name) return;
+    ensureGroup(name);
+    if (newGroupFor === "add") { prefs.addGroup = name; savePrefs(); }
+    else if (editingId) { const c = cards.get(editingId); if (c) putCard(Object.assign({}, c, { group: name })); }
+    newGroupFor = null; return render();
+  }
+  if (t.id === "share") return shareBackup();
+  if (t.id === "copyAll") return copyText(backupText(), "Alles kopiert. Füge es in Notizen oder WhatsApp an dich selbst ein.");
+  if (t.dataset.edit) { editingId = t.dataset.edit; confirmId = null; newGroupFor = null; render(); setTimeout(() => $("#eDe")?.focus(), 30); return; }
+  if (t.hasAttribute("data-cancel")) { editingId = null; newGroupFor = null; return render(); }
+  if (t.dataset.save) {
+    const c = cards.get(t.dataset.save), de = $("#eDe").value.trim(), sr = $("#eSr").value.trim();
+    let g = $("#eGroup").value; if (g === "__new") g = c.group;
+    if (c && de && sr) putCard(Object.assign({}, c, { de, sr, note: $("#eNote").value.trim(), group: g }));
+    editingId = null; newGroupFor = null; return render();
+  }
+  if (t.dataset.ask) { confirmId = t.dataset.ask; return render(); }
+  if (t.dataset.del) { cards.delete(t.dataset.del); saveCards(); confirmId = null; if (session.current?.id === t.dataset.del) session.current = null; return render(); }
+});
+
+main.addEventListener("submit", e => {
+  if (e.target.id !== "addForm") return; e.preventDefault();
+  const de = $("#inDe").value.trim(), sr = $("#inSr").value.trim(), note = $("#inNote").value.trim();
+  if (!de || !sr) return flash("Bitte beide Felder ausfüllen.", true);
+  if (dupKeys().has(keyOf(de, sr))) return flash(`„${de}“ steht schon in deiner Liste.`, true);
+  const g = prefs.addGroup ? roomIn(prefs.addGroup) : "";
+  if (g !== prefs.addGroup) { prefs.addGroup = g; savePrefs(); }
+  putCard({ id: uid(), de, sr, note, group: g, box: 0, right: 0, wrong: 0, created: Date.now(), last: 0 });
+  $("#inDe").value = ""; $("#inSr").value = ""; $("#inNote").value = "";
+  flash(`Gespeichert: ${de} = ${sr}`);
+  $("#inGroup").innerHTML = groupOptions(prefs.addGroup);
+  $("#inDe").focus();
+});
+main.addEventListener("keydown", e => {
+  if (e.key !== "Enter" || e.target.tagName !== "INPUT") return;
+  if (e.target.id === "inDe") { e.preventDefault(); $("#inSr").focus(); }
+  else if (e.target.id === "inSr") { e.preventDefault(); $("#inNote").focus(); }
+  else if (e.target.id === "ngName") { e.preventDefault(); $("#ngOk").click(); }
+});
+main.addEventListener("change", e => {
+  if (e.target.id === "gSel") {
+    const v = e.target.value;
+    if (v === "__guided") { prefs.group = ""; prefs.order = "guided"; }
+    else if (v === "__all") { prefs.group = ""; prefs.order = "random"; }
+    else prefs.group = v;
+    session.known.clear(); session.right = 0; session.wrong = 0; session.wait = []; session.n = 0; savePrefs(); newCard(); render(); return;
+  }
+  if (e.target.id === "inGroup") {
+    if (e.target.value === "__new") { newGroupFor = "add"; render(); setTimeout(() => $("#ngName")?.focus(), 30); return; }
+    prefs.addGroup = e.target.value; savePrefs(); return;
+  }
+  if (e.target.id === "eGroup" && e.target.value === "__new") {
+    const keep = { de: $("#eDe").value, sr: $("#eSr").value, note: $("#eNote").value };
+    newGroupFor = "edit"; render(); $("#eDe").value = keep.de; $("#eSr").value = keep.sr; $("#eNote").value = keep.note; setTimeout(() => $("#ngName")?.focus(), 30); return;
+  }
+  if (e.target.id === "restoreFile" && e.target.files[0]) {
+    const fr = new FileReader();
+    fr.onload = () => { const b = readBackup(fr.result); if (b) { pendingRestore = b; render(); main.scrollTop = 0; } else flash("Das ist keine Rečnik-Sicherung.", true); };
+    fr.readAsText(e.target.files[0]);
+  }
+});
+main.addEventListener("input", e => {
+  if (e.target.id === "q") { listQuery = e.target.value; const pos = e.target.selectionStart; render(); const q = $("#q"); q.focus(); q.setSelectionRange(pos, pos); }
+  if (e.target.id === "bulk") {
+    const v = e.target.value, b = readBackup(v);
+    $("#bulkInfo").textContent = b ? `Sicherung erkannt: ${b.c.length} Wörter` : (() => { const n = parseImport(v).length; return `${n} ${n === 1 ? "Wort" : "Wörter"} erkannt`; })();
+  }
+});
+document.addEventListener("keydown", e => {
+  if (prefs.tab !== "learn" || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
+  if (session.revealed && (e.key === "ArrowRight" || e.key === "ArrowLeft")) grade(e.key === "ArrowRight");
+});
+
+/* ---------- Easter Eggs: Intro & Meilenstein ---------- */
+function party(n){
+  const el = $("#party");
+  const colors = ["#f5c400", "#1d3fa8", "#1f8a52", "#c2412d", "#7f9cff"];
+  let conf = "";
+  for (let i = 0; i < 60; i++) conf += `<i class="conf" style="left:${Math.random() * 100}%;background:${colors[i % 5]};animation-duration:${1.8 + Math.random() * 1.8}s;animation-delay:${Math.random() * .6}s"></i>`;
+  el.innerHTML = conf + `<div class="cardp"><div style="font-size:40px">🎉</div><div class="num">${n}</div><div><b>sichere Wörter!</b></div><div style="font-family:var(--f-display);font-weight:800;font-size:26px">Čestitam!</div><div class="from">– Jakob Production</div><button class="btn primary" id="partyOk" style="margin-top:6px">Weiter lernen</button></div>`;
+  el.hidden = false;
+  const close = () => { el.hidden = true; el.innerHTML = ""; };
+  $("#partyOk").addEventListener("click", close);
+  el.addEventListener("click", ev => { if (ev.target === el) close(); }, { once: true });
+}
+let brandTaps = [], brandT;
+$("#brand").addEventListener("click", () => {
+  const now = Date.now(); brandTaps = brandTaps.filter(t => now - t < 1500); brandTaps.push(now);
+  if (brandTaps.length >= 5) { brandTaps = []; showSplash(true); }
+});
+function showSplash(force){
+  const el = $("#splash");
+  if (!force && meta.splashDay === today()) return;
+  meta.splashDay = today(); saveMeta();
+  el.hidden = false; el.classList.remove("out");
+  let gone = false;
+  const hide = () => { if (gone) return; gone = true; el.classList.add("out"); setTimeout(() => { el.hidden = true; }, 380); };
+  el.onclick = hide; setTimeout(hide, 1300);
+}
+
+/* ---------- Anleitung zum Installieren (nur iPhone im Browser) ---------- */
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const standalone = window.navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+function showInstall(){
+  const el = $("#install");
+  const share = `<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span>`;
+  const plus = `<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span>`;
+  el.innerHTML = `<div class="inner">
+    <div class="brand" style="font-size:28px"><i aria-hidden="true"></i>Rečnik</div>
+    <h2>Hol dir die App auf deinen Home-Bildschirm</h2>
+    <p class="sub">Dauert 20 Sekunden. Danach funktioniert alles auch ohne Internet.</p>
+    <div class="istep"><div class="n">1</div><div><span class="t">Tippe auf „Teilen“ ${share}</span>Unten in Safari. Siehst du es nicht? Tippe zuerst unten rechts auf <b>•••</b>.</div></div>
+    <div class="istep"><div class="n">2</div><div><span class="t">„Zum Home-Bildschirm“ ${plus}</span>Etwas nach unten scrollen, falls du es nicht gleich siehst.</div></div>
+    <div class="istep"><div class="n">3</div><div><span class="t">Oben rechts „Hinzufügen“</span>Fertig! Jetzt ist ein blaues Rečnik-Symbol auf deinem Home-Bildschirm.</div></div>
+    <div class="istep" style="border:2px solid var(--sun)"><div class="n" style="background:var(--sun);color:var(--sun-ink)">!</div><div><span class="t">Wichtig</span>Öffne Rečnik ab jetzt <u>nur noch über das neue Symbol</u>, nicht mehr über Safari. Sonst landen deine Wörter an zwei verschiedenen Orten.</div></div>
+    <button class="linkish" id="instSkip" style="align-self:center">Trotzdem im Browser weiter</button>
+  </div>`;
+  el.hidden = false;
+  $("#instSkip").addEventListener("click", () => { el.hidden = true; });
+}
+
+/* ---------- Start ---------- */
+if (!meta.starter && !cards.size && window.RECNIK_STARTER && (standalone || !isIOS)) { importText(window.RECNIK_STARTER); meta.starter = true; saveMeta(); }
+if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }
+render();
+if (isIOS && !standalone) showInstall(); else showSplash(false);
+})();
+</script>
+</body>
+</html>
